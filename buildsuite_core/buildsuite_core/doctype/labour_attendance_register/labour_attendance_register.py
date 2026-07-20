@@ -105,7 +105,7 @@ class LabourAttendanceRegister(Document):
 #         )
 
 @frappe.whitelist()
-def project_list_query(doctype, txt, searchfield, start, page_len, filters):
+def project_list_query(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict | None = None):
 	if filters:
 		query = """
 			SELECT
@@ -123,8 +123,7 @@ def project_list_query(doctype, txt, searchfield, start, page_len, filters):
 				pro.name
 			LIMIT %(start)s, %(page_len)s
 		"""
-		values = frappe.db.sql(query.format(**{
-			}), {
+		values = frappe.db.sql(query, {
 			'employee': filters['employee'],
 			'txt': "%{}%".format(txt),
 			'start': start,

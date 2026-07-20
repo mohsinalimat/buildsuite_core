@@ -12,8 +12,11 @@ def get_rate_update_threshold():
 	return flt(raw) if raw else 5.0
 
 
-@frappe.whitelist()
-def update_rates_from_po(purchase_order, updates, supplier=None):
+# `updates` is untyped — it accepts BOTH a JSON string (HTTP) and an already-parsed
+# list (internal callers). Frappe enforces whitelist hints at runtime, so typing it
+# `str` would reject the list form.
+@frappe.whitelist()  # nosemgrep: missing-argument-type-hint
+def update_rates_from_po(purchase_order: str, updates, supplier: str | None = None):
 	if isinstance(updates, str):
 		updates = json.loads(updates)
 

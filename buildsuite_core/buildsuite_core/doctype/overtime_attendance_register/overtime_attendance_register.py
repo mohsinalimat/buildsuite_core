@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
+from frappe import _
 from frappe.utils import *
 from frappe.model.document import Document
 
@@ -61,14 +62,13 @@ class OvertimeAttendanceRegister(Document):
 				f"Overtime already marked for labour {frappe.bold(self.employee_name)} for date {frappe.bold(self.overtime_date)}."
 			)
 		if self.overtime_hours == 0:
-			frappe.throw("Overtime hours cannot be zero!")
+			frappe.throw(_("Overtime hours cannot be zero!"))
 		self.overtime_wage_calculated = self.overtime_rate * self.overtime_hours
 	pass
 @frappe.whitelist()
-def update_wage(employee_id, wage):
+def update_wage(employee_id: str, wage: str):
     if employee_id and wage:
         frappe.db.set_value("Employee",employee_id,'custom_wage_for_overtime',wage)
-        frappe.db.commit()
         return wage
 
 # @frappe.whitelist()

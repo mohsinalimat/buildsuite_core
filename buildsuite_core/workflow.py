@@ -12,9 +12,14 @@ from frappe.model.workflow import (
 from frappe.utils import cint
 
 
-@frappe.whitelist()
-def apply_workflow(doc, action):
-	"""Allow workflow action on the current doc"""
+@frappe.whitelist()  # nosemgrep: missing-argument-type-hint — `doc` is intentionally polymorphic (see below)
+def apply_workflow(doc, action: str):
+	"""Allow workflow action on the current doc.
+
+	`doc` is intentionally untyped: it accepts BOTH a JSON string (from HTTP) and a
+	Document object (internal callers like reject_stage_planning / the tests). Frappe
+	enforces whitelist type hints at runtime, so typing it `str` would reject doc
+	objects — hence the nosemgrep on the missing hint."""
 	doc = frappe.get_doc(frappe.parse_json(doc))
 	doc.load_from_db()
 	workflow = get_workflow(doc.doctype)
@@ -117,7 +122,8 @@ def delete_workflow_log(doc, method):
         #     return None
         if frappe.db.exists("Pending Approval Log", {'reference_doctype': doc.doctype, 'reference_name': doc.name}):
             frappe.db.delete("Pending Approval Log", filters={'reference_doctype': doc.doctype, 'reference_name': doc.name})
-            frappe.db.commit()
+            # Audit-log cleanup on trash — persist independently of the parent's txn.
+            frappe.db.commit()  # nosemgrep: frappe-manual-commit
 
 
 def update_account(doc, method):

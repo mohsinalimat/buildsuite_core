@@ -85,7 +85,14 @@ class SubcontractorBill(Document):
 
 	def _sync_status(self):
 		# Payment ("Paid") arrives with the accounting pass; for now status mirrors docstatus.
-		self.status = {0: "Draft", 1: "Submitted", 2: "Cancelled"}.get(self.docstatus, "Draft")
+		# on_submit / on_cancel run AFTER the save, so persist with db_set there (a plain
+		# in-memory assignment would be lost); during validate on a new doc the insert
+		# persists it.
+		status = {0: "Draft", 1: "Submitted", 2: "Cancelled"}.get(self.docstatus, "Draft")
+		if self.is_new():
+			self.status = status
+		else:
+			self.db_set("status", status)
 
 	@frappe.whitelist()
 	def fetch_lines(self):

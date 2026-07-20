@@ -43,6 +43,8 @@ def execute():
 		"Custom HTML Block",
 	):
 		if frappe.db.table_exists(dt) and frappe.db.has_column(dt, "module"):
-			frappe.db.sql(f"update `tab{dt}` set module = %s where module = %s", (new, old))
+			# `dt` is from the fixed doctype allowlist above (not user input); a table
+			# identifier can't be a bind param.
+			frappe.db.sql(f"update `tab{dt}` set module = %s where module = %s", (new, old))  # nosemgrep: frappe-sql-format-injection
 
 	frappe.clear_cache()

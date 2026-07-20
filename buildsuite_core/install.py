@@ -89,7 +89,8 @@ def create_item_group():
 		frappe.rename_doc("Item Group", "Raw Material", "Materials", force=1, merge=0)
 	if frappe.db.get_value("Item Group", "Asset"):
 		frappe.rename_doc("Item Group", "Asset", "Assets", force=1, merge=0)
-	frappe.db.commit()
+	# Install-time step: the renames must persist before the rest of after_install runs.
+	frappe.db.commit()  # nosemgrep: frappe-manual-commit
 
 def before_migrate():
 	delete_custom_fields(CUSTOM_FIELD)

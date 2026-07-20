@@ -67,7 +67,7 @@ def _resolve(row):
 
 
 @frappe.whitelist()
-def get_workspace_reports(workspace):
+def get_workspace_reports(workspace: str):
 	"""Ordered, renderable report tiles for a workspace. Any signed-in user (whoever
 	can open the workspace)."""
 	if workspace not in _SLUGS:
@@ -104,7 +104,7 @@ def get_workspace_settings():
 
 
 @frappe.whitelist()
-def set_workspace_reports(workspace, reports=None):
+def set_workspace_reports(workspace: str, reports: str | None = None):
 	"""Replace one workspace's report rows (order preserved), leaving other
 	workspaces' rows untouched. Admin only."""
 	_require_admin()
